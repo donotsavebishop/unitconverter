@@ -590,4 +590,8 @@ int main()
 	}
 
 	std::cout << "AMOUNT B: " << amount_b;
+
+	std::string kill_program;
+	std::cout << "\nPRESS ENTER TO KILL PROGRAM: ";
+	std::getline(std::cin, kill_program);
 }
