@@ -1,13 +1,20 @@
-// FILE: universalcalculator v0.2.0
-// DATE: 20261205
+// NAME: unitconverter v0.2.3
+// DATE: 20261206
+// FILE: main.cpp
+// DESC: Converts a selection of units in both directions.
+// TODO:
+// v0.2.3: Clarity/preparation update (evaluator and output unnecessary for graphical interface, only math portion changed)
+// v1.0.0: Graphical functionality
 
 #include <iostream>
 #include <sstream>
 #include <vector>
 #include <algorithm>
+#include <map>
 
 int main()
 {
+	// Section: Evaluator (planned removal in v1.0.0)
 	std::vector<std::string> list_measurements = {"distance", "volume", "weight", "time", "temperature", "energy"};
 	std::string measurement;
 
@@ -203,7 +210,6 @@ int main()
 
 	std::string sourceamount_toss;
 	double amount_a = 0;
-	double amount_b = 0;
 
 	while (true)
 	{
@@ -216,327 +222,68 @@ int main()
 		}
 	}
 
+	// Section: Converter (necessary math)
+	double amount_b = 0;
+
 	if (measurement == "distance")
 	{
-		if (unit_a == "foot")
+		std::map<std::string, double> distance_to_feet =
 		{
-			if (unit_b == "mile")
-				amount_b = amount_a * 0.000189394;
-			if (unit_b == "meter")
-				amount_b = amount_a * 0.3048;
-		}
-		if (unit_a == "mile")
-		{
-			if (unit_b == "foot")
-				amount_b = amount_a * 5280;
-			if (unit_b == "meter")
-				amount_b = amount_a * 1609.34405;
-		}
-		if (unit_a == "meter")
-		{
-			if (unit_b == "foot")
-				amount_b = amount_a * 3.28084;
-			if (unit_b == "mile")
-				amount_b = amount_a * 0.000621371;
-		}
+			{ "foot", 1.0 },
+			{ "mile", 5280.0 },
+			{ "meter", 3.28084 }
+		};
+
+		double in_feet = amount_a * distance_to_feet[unit_a];
+		amount_b = in_feet / distance_to_feet[unit_b];
 	}
 
 	if (measurement == "volume")
 	{
-		if (unit_a == "gallon")
+		std::map<std::string, double> volume_to_teaspoons =
 		{
-			if (unit_b == "quart")
-				amount_b = amount_a * 4;
-			if (unit_b == "pint")
-				amount_b = amount_a * 8;
-			if (unit_b == "cup")
-				amount_b = amount_a * 16;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 128;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 256;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 768;
-			if (unit_b == "liter")
-				amount_b = amount_a * 3.78541;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 3785.41;
-		}
-		if (unit_a == "quart")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.25;
-			if (unit_b == "pint")
-				amount_b = amount_a * 2;
-			if (unit_b == "cup")
-				amount_b = amount_a * 4;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 32;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 64;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 192;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.946353;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 946.353;
-		}
-		if (unit_a == "pint")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.125;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.5;
-			if (unit_b == "cup")
-				amount_b = amount_a * 2;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 16;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 32;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 96;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.473176;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 473.176;
-		}
-		if (unit_a == "cup")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.0625;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.25;
-			if (unit_b == "pint")
-				amount_b = amount_a * 0.5;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 8;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 16;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 48;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.2365882365;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 236.5882365;
-		}
-		if (unit_a == "fluid ounce")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.0078125;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.03125;
-			if (unit_b == "pint")
-				amount_b = amount_a * 0.0625;
-			if (unit_b == "cup")
-				amount_b = amount_a * 0.125;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 2;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 6;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.0295735;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 29.5735;
-		}
-		if (unit_a == "tablespoon")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.00390625;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.015625;
-			if (unit_b == "pint")
-				amount_b = amount_a * 0.03125;
-			if (unit_b == "cup")
-				amount_b = amount_a * 0.0625;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 0.5;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 3;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.0147868;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 14.7868;
-		}
-		if (unit_a == "teaspoon")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.00130208;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.00520833;
-			if (unit_b == "pint")
-				amount_b = amount_a * 0.0104167;
-			if (unit_b == "cup")
-				amount_b = amount_a * 0.02083;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 0.16666667;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 0.33333333;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.00492892;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 4.92892;
-		}
-		if (unit_a == "liter")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.264172;
-			if (unit_b == "quart")
-				amount_b = amount_a * 1.05669;
-			if (unit_b == "pint")
-				amount_b = amount_a * 2.11338;
-			if (unit_b == "cup")
-				amount_b = amount_a * 4.2268;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 33.814;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 67.628;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 202.884;
-			if (unit_b == "milliliter")
-				amount_b = amount_a * 1000;
-		}
-		if (unit_a == "milliliter")
-		{
-			if (unit_b == "gallon")
-				amount_b = amount_a * 0.000264172;
-			if (unit_b == "quart")
-				amount_b = amount_a * 0.00105669;
-			if (unit_b == "pint")
-				amount_b = amount_a * 0.00211338;
-			if (unit_b == "cup")
-				amount_b = amount_a * 0.0042268;
-			if (unit_b == "fluid ounce")
-				amount_b = amount_a * 0.033814;
-			if (unit_b == "tablespoon")
-				amount_b = amount_a * 0.067628;
-			if (unit_b == "teaspoon")
-				amount_b = amount_a * 0.202884;
-			if (unit_b == "liter")
-				amount_b = amount_a * 0.001;
-		}
+			{ "teaspoon", 1.0 },
+			{ "tablespoon", 3.0 },
+			{ "fluid ounce", 6.0 },
+			{ "cup", 48.0 },
+			{ "pint", 96.0 },
+			{ "quart", 192.0 },
+			{ "gallon", 768.0 },
+			{ "milliliter", 0.202884 },
+			{ "liter", 202.884 },
+		};
+
+		double in_teaspoons = amount_a * volume_to_teaspoons[unit_a];
+		amount_b = in_teaspoons / volume_to_teaspoons[unit_b];
 	}
 
 	if (measurement == "weight")
 	{
-		if (unit_a == "pound")
+		std::map<std::string, double> weight_to_pounds =
 		{
-			if (unit_b == "kilogram")
-				amount_b = amount_a * 0.453592;
-		}
-		if (unit_a == "kilogram")
-		{
-			if (unit_b == "pound")
-				amount_b = amount_a * 2.20462;
-		}
+			{ "pound", 1.0 },
+			{ "kilogram", 2.20462 }
+		};
+
+		double in_pounds = amount_a * weight_to_pounds[unit_a];
+		amount_b = in_pounds / weight_to_pounds[unit_b];
 	}
 
 	if (measurement == "time")
 	{
-		if (unit_a == "second")
+		std::map<std::string, double> time_to_seconds =
 		{
-			if (unit_b == "minute")
-				amount_b = amount_a * 0.01666666667;
-			if (unit_b == "hour")
-				amount_b = amount_a * 0.00027777778;
-			if (unit_b == "day")
-				amount_b = amount_a * 0.000011574;
-			if (unit_b == "week")
-				amount_b = amount_a * 0.0000016534;
-			if (unit_b == "month")
-				amount_b = amount_a * 0.00000038052;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.00000003171;
-		}
-		if (unit_a == "minute")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 60;
-			if (unit_b == "hour")
-				amount_b = amount_a * 0.0166666667;
-			if (unit_b == "day")
-				amount_b = amount_a * 0.000694444;
-			if (unit_b == "week")
-				amount_b = amount_a * 0.000099206;
-			if (unit_b == "month")
-				amount_b = amount_a * 0.000022831;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.0000019026;
-		}
-		if (unit_a == "hour")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 3600;
-			if (unit_b == "minute")
-				amount_b = amount_a * 60;
-			if (unit_b == "day")
-				amount_b = amount_a * 0.041666667;
-			if (unit_b == "week")
-				amount_b = amount_a * 0.00595238;
-			if (unit_b == "month")
-				amount_b = amount_a * 0.00136986;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.000114155;
-		}
-		if (unit_a == "day")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 86400;
-			if (unit_b == "minute")
-				amount_b = amount_a * 1440;
-			if (unit_b == "hour")
-				amount_b = amount_a * 24;
-			if (unit_b == "week")
-				amount_b = amount_a * 0.142857;
-			if (unit_b == "month")
-				amount_b = amount_a * 0.0328767;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.00273973;
-		}
-		if (unit_a == "week")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 604800;
-			if (unit_b == "minute")
-				amount_b = amount_a * 10080;
-			if (unit_b == "hour")
-				amount_b = amount_a * 168;
-			if (unit_b == "day")
-				amount_b = amount_a * 7;
-			if (unit_b == "month")
-				amount_b = amount_a * 0.230137;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.0191781;
-		}
-		if (unit_a == "month")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 2628000;
-			if (unit_b == "minute")
-				amount_b = amount_a * 43800;
-			if (unit_b == "hour")
-				amount_b = amount_a * 730.001;
-			if (unit_b == "day")
-				amount_b = amount_a * 30.4167;
-			if (unit_b == "week")
-				amount_b = amount_a * 4.34524;
-			if (unit_b == "year")
-				amount_b = amount_a * 0.0833334;
-		}
-		if (unit_a == "year")
-		{
-			if (unit_b == "second")
-				amount_b = amount_a * 31540000;
-			if (unit_b == "minute")
-				amount_b = amount_a * 525600;
-			if (unit_b == "hour")
-				amount_b = amount_a * 8760;
-			if (unit_b == "day")
-				amount_b = amount_a * 365;
-			if (unit_b == "week")
-				amount_b = amount_a * 52.1429;
-			if (unit_b == "month")
-				amount_b = amount_a * 12;
-		}
+			{ "second", 1.0 },
+			{ "minute", 60.0 },
+			{ "hour", 3600 },
+			{ "day", 86400 },
+			{ "week", 604800 },
+			{ "month", 2.628e+6 },
+			{ "year", 3.154e+7 }
+		};
+
+		double in_seconds = amount_a * time_to_seconds[unit_a];
+		amount_b = in_seconds / time_to_seconds[unit_b];
 	}
 
 	if (measurement == "temperature")
@@ -551,7 +298,7 @@ int main()
 		if (unit_a == "celsius")
 		{
 			if (unit_b == "fahrenheit")
-				amount_b = (9.0 / 5.0) * (amount_a) + 32.0;
+				amount_b = (9.0 / 5.0) * (amount_a)+32.0;
 			if (unit_b == "kelvin")
 				amount_b = amount_a + 273.15;
 		}
@@ -566,29 +313,18 @@ int main()
 
 	if (measurement == "energy")
 	{
-		if (unit_a == "joule")
+		std::map<std::string, double> energy_to_joules =
 		{
-			if (unit_b == "watt hour")
-				amount_b = amount_a * 0.000277777778;
-			if (unit_b == "foot pound")
-				amount_b = amount_a * 0.737562;
-		}
-		if (unit_a == "watt hour")
-		{
-			if (unit_b == "joule")
-				amount_b = amount_a * 3600;
-			if (unit_b == "foot pound")
-				amount_b = amount_a * 2655.22;
-		}
-		if (unit_a == "foot pound")
-		{
-			if (unit_b == "joule")
-				amount_b = amount_a * 1.35582;
-			if (unit_b == "watt hour")
-				amount_b = amount_a * 0.000376616;
-		}
+			{ "joule", 1.0 },
+			{ "watt hour", 3600.0 },
+			{ "foot pound", 1.35581795 }
+		};
+
+		double in_joules = amount_a * energy_to_joules[unit_a];
+		amount_b = in_joules / energy_to_joules[unit_b];
 	}
 
+	// Section: Output
 	std::cout << "AMOUNT B: " << amount_b;
 
 	std::string kill_program;
