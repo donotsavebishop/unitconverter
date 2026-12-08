@@ -3,6 +3,29 @@
 
 #include "converter.h"
 
+std::vector<std::string> get_categories()
+{
+	return { "distance", "volume", "weight", "time", "temperature", "energy"};
+}
+
+std::vector<std::string> get_units(const std::string& measurement)
+{
+	if (measurement == "distance")
+		return { "foot", "mile", "meter"};
+	if (measurement == "volume")
+		return { "teaspoon", "tablespoon", "fluid ounce", "cup", "pint", "quart", "gallon", "milliliter", "liter"};
+	if (measurement == "weight")
+		return { "pound", "kilogram"};
+	if (measurement == "time")
+		return { "second", "minute", "hour", "day", "week", "month", "year"};
+	if (measurement == "temperature")
+		return { "fahrenheit", "celsius", "kelvin"};
+	if (measurement == "energy")
+		return { "foot pound", "joule", "watt hour"};
+
+	return {};
+}
+
 double convert_value(const std::string& measurement, const std::string& unit_a, const std::string& unit_b, double amount_a)
 {
 	double amount_b = 0.0;

@@ -1,11 +1,10 @@
-// NAME: unitconverter v1.0.0
+// NAME: unitconverter v1.0.1
 // DATE: 20261207
 // FILE: main.cpp
 // DESC: Converts a selection of units in both directions.
 // TODO:
-// v1.0.0: Graphical functionality
-// v1.0.1: Bugfix: unit dropdowns will now update their selection list (also add new blank/default selection)
-// v1.1.0: Several visual changes (label, input, dropdown positions and layout)
+// v1.0.1: Bugfix: unit dropdowns now update their selection preview after measurement changes
+// v1.1.0: Several visual changes (label, input, dropdown positions and overall window layout)
 
 // Learn about Dear ImGui:
 // - FAQ                  https://dearimgui.com/faq
@@ -26,9 +25,11 @@
 #include <tchar.h>
 
 // Variables
-std::string measurement = "energy";
-std::string unit_a = "joule";
-std::string unit_b = "watt hour";
+std::vector<std::string> categories = get_categories();
+std::string measurement = categories[0];
+std::vector<std::string> current_units = get_units(measurement);
+std::string unit_a = current_units[0];
+std::string unit_b = current_units[1];
 double amount_a = 0.0;
 
 // Data
@@ -175,14 +176,36 @@ int main(int, char**)
         ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
         ImGui::Begin("Unit Converter", &is_open);
         
+        //if (ImGui::BeginCombo("MEASUREMENT", measurement.c_str()))
+        //{
+        //    if (ImGui::Selectable("distance", measurement == "distance")) { measurement = "distance"; }
+        //    if (ImGui::Selectable("volume", measurement == "volume")) { measurement = "volume"; }
+        //    if (ImGui::Selectable("weight", measurement == "weight")) { measurement = "weight"; }
+        //    if (ImGui::Selectable("time", measurement == "time")) { measurement = "time"; }
+        //    if (ImGui::Selectable("temperature", measurement == "temperature")) { measurement = "temperature"; }
+        //    if (ImGui::Selectable("energy", measurement == "energy")) { measurement = "energy"; }
+
+        //    ImGui::EndCombo();
+        //}
         if (ImGui::BeginCombo("MEASUREMENT", measurement.c_str()))
         {
-            if (ImGui::Selectable("distance", measurement == "distance")) { measurement = "distance"; }
-            if (ImGui::Selectable("volume", measurement == "volume")) { measurement = "volume"; }
-            if (ImGui::Selectable("weight", measurement == "weight")) { measurement = "weight"; }
-            if (ImGui::Selectable("time", measurement == "time")) { measurement = "time"; }
-            if (ImGui::Selectable("temperature", measurement == "temperature")) { measurement = "temperature"; }
-            if (ImGui::Selectable("energy", measurement == "energy")) { measurement = "energy"; }
+            for (const std::string& cat : categories)
+            {
+                bool is_selected = (measurement == cat);
+                if (ImGui::Selectable(cat.c_str(), is_selected))
+                {
+                    if (measurement != cat)
+                    {
+                        measurement = cat;
+                        std::vector<std::string> new_units = get_units(measurement);
+                        if (!new_units.empty())
+                        {
+                            unit_a = new_units[0];
+                            unit_b = (new_units.size() > 1) ? new_units[1] : new_units[0];
+                        }
+                    }
+                }
+            }
             ImGui::EndCombo();
         }
         if (measurement == "distance")
