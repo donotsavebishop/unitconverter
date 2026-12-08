@@ -1,10 +1,10 @@
-// NAME: unitconverter v1.0.1
+// NAME: unitconverter v1.1.0
 // DATE: 20261207
 // FILE: main.cpp
 // DESC: Converts a selection of units in both directions.
 // TODO:
-// v1.0.1: Bugfix: unit dropdowns now update their selection preview after measurement changes
-// v1.1.0: Several visual changes (label, input, dropdown positions and overall window layout)
+// v1.1.0: Added several visual changes (label, input, dropdown positions and overall window layout)
+// v1.2.0: Interactive update (useful buttons)
 
 // Learn about Dear ImGui:
 // - FAQ                  https://dearimgui.com/faq
@@ -30,7 +30,7 @@ std::string measurement = categories[0];
 std::vector<std::string> current_units = get_units(measurement);
 std::string unit_a = current_units[0];
 std::string unit_b = current_units[1];
-double amount_a = 0.0;
+double amount_a = 1.0;
 
 // Data
 static ID3D11Device* g_pd3dDevice = nullptr;
@@ -75,6 +75,7 @@ int main(int, char**)
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.IniFilename = nullptr; // Prevent ImGui from reading or writing imgui.ini
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // Enable Docking
@@ -173,21 +174,12 @@ int main(int, char**)
         // Window
         bool is_open = true;
         ImGui::SetNextWindowPos(ImVec2(200, 200), ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowSize(ImVec2(300, 400), ImGuiCond_FirstUseEver);
-        ImGui::Begin("Unit Converter", &is_open);
+        ImGui::SetNextWindowSize(ImVec2(400, 400), ImGuiCond_FirstUseEver);
+        ImGui::Begin("Unit Converter", &is_open, ImGuiWindowFlags_NoResize);
         
-        //if (ImGui::BeginCombo("MEASUREMENT", measurement.c_str()))
-        //{
-        //    if (ImGui::Selectable("distance", measurement == "distance")) { measurement = "distance"; }
-        //    if (ImGui::Selectable("volume", measurement == "volume")) { measurement = "volume"; }
-        //    if (ImGui::Selectable("weight", measurement == "weight")) { measurement = "weight"; }
-        //    if (ImGui::Selectable("time", measurement == "time")) { measurement = "time"; }
-        //    if (ImGui::Selectable("temperature", measurement == "temperature")) { measurement = "temperature"; }
-        //    if (ImGui::Selectable("energy", measurement == "energy")) { measurement = "energy"; }
-
-        //    ImGui::EndCombo();
-        //}
-        if (ImGui::BeginCombo("MEASUREMENT", measurement.c_str()))
+        ImGui::Text("MEASURE");
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        if (ImGui::BeginCombo("##MEASUREMENT", measurement.c_str()))
         {
             for (const std::string& cat : categories)
             {
@@ -208,147 +200,79 @@ int main(int, char**)
             }
             ImGui::EndCombo();
         }
-        if (measurement == "distance")
+        ImGui::Dummy(ImVec2(0.0f, 12.0f));
+
+        if (ImGui::BeginTable("UnitGrid", 2))
         {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::Text("UNIT 1");
+
+            ImGui::TableSetColumnIndex(1);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::Text("AMOUNT 1");
+
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            if (ImGui::BeginCombo("##unit_1", unit_a.c_str()))
             {
-                if (ImGui::Selectable("foot", unit_a == "foot")) { unit_a = "foot"; }
-                if (ImGui::Selectable("mile", unit_a == "mile")) { unit_a = "mile"; }
-                if (ImGui::Selectable("meter", unit_a == "meter")) { unit_a = "meter"; }
+                for (const std::string& unit : current_units)
+                {
+                    bool is_selected = (unit_a == unit);
+                    if (ImGui::Selectable(unit.c_str(), is_selected)) /*IMPLY NEW LINE*/ { unit_a = unit; }
+                    if (is_selected) /*IMPLY NEW LINE*/ { ImGui::SetItemDefaultFocus(); }
+                }
+                ImGui::EndCombo();
+            }
+            ImGui::Dummy(ImVec2(0.0f, 12.0f));
+
+            ImGui::TableSetColumnIndex(1);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::InputDouble("##amount_1", &amount_a, 0.0, 0.0, "%.15g");
+            ImGui::Dummy(ImVec2(0.0f, 12.0f));
+
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::Text("UNIT 2");
+
+            ImGui::TableSetColumnIndex(1);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::Text("AMOUNT 2 (Click to copy)");
+
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            if (ImGui::BeginCombo("##unit_2", unit_b.c_str()))
+            {
+                for (const std::string& unit : current_units)
+                {
+                    bool is_selected = (unit_b == unit);
+                    if (ImGui::Selectable(unit.c_str(), is_selected)) /*IMPLY NEW LINE*/ { unit_b = unit; }
+                    if (is_selected) /*IMPLY NEW LINE*/ { ImGui::SetItemDefaultFocus(); }
+                }
                 ImGui::EndCombo();
             }
 
-            ImGui::InputDouble("AMOUNT A", &amount_a);
+            double amount_b = convert_value(measurement, unit_a, unit_b, amount_a);
+            std::ostringstream oss;
+            oss << amount_b;
+            std::string result_str = oss.str();
+            std::string button_label = result_str + "###copy_btn";
 
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
+            ImGui::TableSetColumnIndex(1);
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.0f, 0.5f));
+            if (ImGui::Button(button_label.c_str(), ImVec2(-FLT_MIN, 0.0f)))
             {
-                if (ImGui::Selectable("foot", unit_b == "foot")) { unit_b = "foot"; }
-                if (ImGui::Selectable("mile", unit_b == "mile")) { unit_b = "mile"; }
-                if (ImGui::Selectable("meter", unit_b == "meter")) { unit_b = "meter"; }
-                ImGui::EndCombo();
+                ImGui::SetClipboardText(result_str.c_str());
             }
-        }
-        if (measurement == "volume")
-        {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
-            {
-                if (ImGui::Selectable("teaspoon", unit_a == "teaspoon")) { unit_a = "teaspoon"; }
-                if (ImGui::Selectable("tablespoon", unit_a == "tablespoon")) { unit_a = "tablespoon"; }
-                if (ImGui::Selectable("fluid ounce", unit_a == "fluid ounce")) { unit_a = "fluid ounce"; }
-                if (ImGui::Selectable("cup", unit_a == "cup")) { unit_a = "cup"; }
-                if (ImGui::Selectable("pint", unit_a == "pint")) { unit_a = "pint"; }
-                if (ImGui::Selectable("quart", unit_a == "quart")) { unit_a = "quart"; }
-                if (ImGui::Selectable("gallon", unit_a == "gallon")) { unit_a = "gallon"; }
-                if (ImGui::Selectable("milliliter", unit_a == "milliliter")) { unit_a = "milliliter"; }
-                if (ImGui::Selectable("liter", unit_a == "liter")) { unit_a = "liter"; }
-                ImGui::EndCombo();
-            }
-
-            ImGui::InputDouble("AMOUNT A", &amount_a);
-
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
-            {
-                if (ImGui::Selectable("teaspoon", unit_b == "teaspoon")) { unit_b = "teaspoon"; }
-                if (ImGui::Selectable("tablespoon", unit_b == "tablespoon")) { unit_b = "tablespoon"; }
-                if (ImGui::Selectable("fluid ounce", unit_b == "fluid ounce")) { unit_b = "fluid ounce"; }
-                if (ImGui::Selectable("cup", unit_b == "cup")) { unit_b = "cup"; }
-                if (ImGui::Selectable("pint", unit_b == "pint")) { unit_b = "pint"; }
-                if (ImGui::Selectable("quart", unit_b == "quart")) { unit_b = "quart"; }
-                if (ImGui::Selectable("gallon", unit_b == "gallon")) { unit_b = "gallon"; }
-                if (ImGui::Selectable("milliliter", unit_b == "milliliter")) { unit_b = "milliliter"; }
-                if (ImGui::Selectable("liter", unit_b == "liter")) { unit_b = "liter"; }
-                ImGui::EndCombo();
-            }
-        }
-        if (measurement == "weight")
-        {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
-            {
-                if (ImGui::Selectable("pound", unit_a == "pound")) { unit_a = "pound"; }
-                if (ImGui::Selectable("kilogram", unit_a == "kilogram")) { unit_a = "kilogram"; }
-                ImGui::EndCombo();
-            }
-
-            ImGui::InputDouble("AMOUNT A", &amount_a);
-
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
-            {
-                if (ImGui::Selectable("pound", unit_b == "pound")) { unit_b = "pound"; }
-                if (ImGui::Selectable("kilogram", unit_b == "kilogram")) { unit_b = "kilogram"; }
-                ImGui::EndCombo();
-            }
-        }
-        if (measurement == "time")
-        {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
-            {
-                if (ImGui::Selectable("second", unit_a == "second")) { unit_a = "second"; }
-                if (ImGui::Selectable("minute", unit_a == "minute")) { unit_a = "minute"; }
-                if (ImGui::Selectable("hour", unit_a == "hour")) { unit_a = "hour"; }
-                if (ImGui::Selectable("day", unit_a == "day")) { unit_a = "day"; }
-                if (ImGui::Selectable("week", unit_a == "week")) { unit_a = "week"; }
-                if (ImGui::Selectable("month", unit_a == "month")) { unit_a = "month"; }
-                if (ImGui::Selectable("year", unit_a == "year")) { unit_a = "year"; }
-                ImGui::EndCombo();
-            }
-
-            ImGui::InputDouble("AMOUNT A", &amount_a);
-
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
-            {
-                if (ImGui::Selectable("second", unit_b == "second")) { unit_b = "second"; }
-                if (ImGui::Selectable("minute", unit_b == "minute")) { unit_b = "minute"; }
-                if (ImGui::Selectable("hour", unit_b == "hour")) { unit_b = "hour"; }
-                if (ImGui::Selectable("day", unit_b == "day")) { unit_b = "day"; }
-                if (ImGui::Selectable("week", unit_b == "week")) { unit_b = "week"; }
-                if (ImGui::Selectable("month", unit_b == "month")) { unit_b = "month"; }
-                if (ImGui::Selectable("year", unit_b == "year")) { unit_b = "year"; }
-                ImGui::EndCombo();
-            }
-        }
-        if (measurement == "temperature")
-        {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
-            {
-                if (ImGui::Selectable("fahrenheit", unit_a == "fahrenheit")) { unit_a = "fahrenheit"; }
-                if (ImGui::Selectable("celsius", unit_a == "celsius")) { unit_a = "celsius"; }
-                if (ImGui::Selectable("kelvin", unit_a == "kelvin")) { unit_a = "kelvin"; }
-                ImGui::EndCombo();
-            }
-
-            ImGui::InputDouble("AMOUNT A", &amount_a);
-
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
-            {
-                if (ImGui::Selectable("fahrenheit", unit_b == "fahrenheit")) { unit_b = "fahrenheit"; }
-                if (ImGui::Selectable("celsius", unit_b == "celsius")) { unit_b = "celsius"; }
-                if (ImGui::Selectable("kelvin", unit_b == "kelvin")) { unit_b = "kelvin"; }
-                ImGui::EndCombo();
-            }
-        }
-        if (measurement == "energy")
-        {
-            if (ImGui::BeginCombo("UNIT A", unit_a.c_str()))
-            {
-                if (ImGui::Selectable("joule", unit_a == "joule")) { unit_a = "joule"; }
-                if (ImGui::Selectable("watt hour", unit_a == "watt hour")) { unit_a = "watt hour"; }
-                if (ImGui::Selectable("foot pound", unit_a == "foot pound")) { unit_a = "foot pound"; }
-                ImGui::EndCombo();
-            }
-
-            ImGui::InputDouble("AMOUNT A", &amount_a);
-
-            if (ImGui::BeginCombo("UNIT B", unit_b.c_str()))
-            {
-                if (ImGui::Selectable("joule", unit_b == "joule")) { unit_b = "joule"; }
-                if (ImGui::Selectable("watt hour", unit_b == "watt hour")) { unit_b = "watt hour"; }
-                if (ImGui::Selectable("foot pound", unit_b == "foot pound")) { unit_b = "foot pound"; }
-                ImGui::EndCombo();
-            }
+            ImGui::PopStyleVar();
+            ImGui::EndTable();
         }
 
-        double amount_b = convert_value(measurement, unit_a, unit_b, amount_a);
-        ImGui::Text("AMOUNT B: %.6f", amount_b);
         ImGui::End();
 
         if (!is_open)
