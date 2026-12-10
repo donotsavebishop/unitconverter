@@ -1,0 +1,154 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="unitconverter_cs_avalonia.MainWindow"
+        Title="Unit Converter"
+        Width="400"
+        Height="400"
+        CanResize="True"
+	    WindowDecorations="None"
+	    Background="#121212">
+
+	<Window.Styles>
+		<Style Selector="Button, ComboBox, TextBox">
+			<Setter Property="CornerRadius" Value="0" />
+		</Style>
+		<Style Selector="TextBox">
+			<Setter Property="CaretBrush" Value="#ffffff"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Template">
+				<ControlTemplate>
+					<ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+								  VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+						<TextPresenter Name="PART_TextPresenter"
+									   Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+									   CaretBrush="{TemplateBinding CaretBrush}"
+									   CaretIndex="{TemplateBinding CaretBrush}"
+									   SelectionBrush="{TemplateBinding SelectionBrush}"
+									   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+									   SelectionStart="{TemplateBinding SelectionStart}"
+									   SelectionEnd="{TemplateBinding SelectionEnd}"
+									   TextAlignment="{TemplateBinding TextAlignment}"
+									   TextWrapping="{TemplateBinding TextWrapping}"
+									   Margin="{TemplateBinding Margin}"
+									   VerticalAlignment="Center"/>
+					</ScrollViewer>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+	</Window.Styles>
+	<DockPanel>
+		<Border DockPanel.Dock="Top"
+				Background="#223600"
+				BorderBrush="#518000"
+				BorderThickness="2"
+				Padding="0,0"
+				PointerPressed="OnWindowPointerPressed">
+			<Grid ColumnDefinitions="*,Auto,*">
+				<TextBlock Grid.Column="0"
+						   Text="unitconverter v2.0.0"
+						   FontSize="12"
+						   FontWeight="Regular"
+						   Foreground="#ffffff"
+						   Padding="10,0"
+						   VerticalAlignment="Center"/>
+				<Button Grid.Column="2"
+						Name="CloseButton"
+						Content="CLOSE"
+						FontSize="12"
+						Width="60"
+						Height="32"
+						HorizontalAlignment="Right"
+						VerticalAlignment="Center"
+						HorizontalContentAlignment="Center"
+						VerticalContentAlignment="Center"
+						Background="Transparent"
+						Foreground="#ffffff"
+						BorderBrush="#518000"
+						BorderThickness="0,0,0,0"
+						Padding="0,0"
+						Click="OnCloseClicked"/>
+			</Grid>
+		</Border>
+		<Border Background="#121212"
+				BorderBrush="#999999"
+				BorderThickness="2,0,2,2"
+				PointerPressed="OnWindowPointerPressed">
+			<StackPanel Margin="16" Spacing="12">
+				<StackPanel Spacing="4">
+					<TextBlock Text="MEASURE" FontSize="12" Foreground="#9A9AA8"/>
+					<ComboBox Name="MeasurementCombo"
+							  FontSize="12"
+							  HorizontalAlignment="Stretch"
+							  BorderThickness="0"
+							  Padding="6,0"
+							  SelectionChanged="OnMeasurementChanged"/>
+				</StackPanel>
+				<Grid ColumnDefinitions="*,12,*">
+					<StackPanel Grid.Column="0" Spacing="4">
+						<TextBlock Text="UNIT 0" FontSize="12" Foreground="#9A9AA8"/>
+						<ComboBox Name="Unit0Combo"
+								  FontSize="12"
+								  HorizontalAlignment="Stretch"
+								  BorderThickness="0"
+								  Padding="6,0"
+								  SelectionChanged="OnUnitChanged"/>
+					</StackPanel>
+					<StackPanel Grid.Column="2" Spacing="4">
+						<TextBlock Text="AMOUNT 0" FontSize="12" Foreground="#9A9AA8"/>
+						<Border BorderBrush="#a2ff00"
+								Background="#121212"
+								BorderThickness="1,1,1,1"
+								Padding="6,0">
+							<TextBox Name="Amount0Input"
+									 FontSize="12"
+									 Text="1"
+									 Height="28"
+									 PlaceholderText="INPUT"
+									 VerticalContentAlignment="Center"
+									 BorderBrush="#a2ff00"
+									 BorderThickness="1,1,1,1"
+									 Padding="6"
+									 TextChanged="OnAmountTextChanged"/>
+						</Border>
+					</StackPanel>
+				</Grid>
+				<Grid ColumnDefinitions="*,12,*">
+					<StackPanel Grid.Column="0" Spacing="4">
+						<TextBlock Text="UNIT 1" FontSize="12" Foreground="#9A9AA8"/>
+						<ComboBox Name="Unit1Combo"
+								  FontSize="12"
+								  HorizontalAlignment="Stretch"
+								  BorderThickness="0"
+								  Padding="6,0"
+								  SelectionChanged="OnUnitChanged"/>
+					</StackPanel>
+					<StackPanel Grid.Column="2" Spacing="4">
+						<TextBlock Text="AMOUNT 1" FontSize="12" Foreground="#9A9AA8"/>
+						<Label Name="Amount1Output" FontSize="12"
+								   Content="0"
+								   Height="32"
+								   Padding="6"
+								   VerticalContentAlignment="Center"
+								   Background="#292929"
+								   Foreground="#a2ff00"/>
+						<!--
+									Content="0"
+									Height="28"
+									HorizontalAlignment="Stretch"
+									HorizontalContentAlignment="Left"
+									VerticalContentAlignment="Center"
+									BorderThickness="0"
+									Padding="6,0"
+									Background="#121212"
+									Foreground="#a2ff00"
+									Click="OnCopyResultClicked"/>
+									-->
+					</StackPanel>
+				</Grid>
+			</StackPanel>
+		</Border>
+	</DockPanel>
+</Window>
