@@ -3,6 +3,11 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	  <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+	<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+	<DebugType>none</DebugType>
+	<AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
@@ -15,5 +20,12 @@
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
+
   </ItemGroup>
+	<Target Name="RemovePublishPdbs" AfterTargets="Publish">
+		<ItemGroup>
+			<PublishPdbFiles Include="$(PublishDir)*.pdb"/>
+        </ItemGroup>
+		<Delete Files="@(PublishPdbFiles)"/>
+</Target>
 </Project>
